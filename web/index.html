@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHIMA-HYDRO-EWS | Ujani-Pandharpur Real-Time Decision Console</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MapLibre GL JS -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- Top Navigation & Action Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+        <div>
+          <h1 class="text-base md:text-lg font-bold tracking-tight text-white">
+            BHIMA-HYDRO-EWS <span class="text-sky-400 font-normal text-xs md:text-sm">| Ujani to Pandharpur Digital Twin</span>
+          </h1>
+          <p id="system-subtitle" class="text-xs text-slate-400">Connecting to live FastAPI telemetry...</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-live-baseline" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          Live Baseline
+        </button>
+        <button id="btn-sim-surge" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition">
+          Simulate 98.8k Surge
+        </button>
+        <button id="btn-lang-toggle" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-900/80 hover:bg-sky-800 border border-sky-700 text-sky-200 transition">
+          भाषा: मराठी / EN
+        </button>
+        <button id="btn-gps-check" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white transition">
+          📍 Check My GPS Risk
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-4 flex-1 space-y-4">
+
+    <!-- GPS Status Banner (Hidden by default) -->
+    <div id="gps-banner" class="hidden rounded-xl p-3 border text-xs md:text-sm flex flex-wrap items-center justify-between gap-2">
+      <span id="gps-banner-text">Evaluating coordinates...</span>
+      <div class="flex items-center gap-2">
+        <button id="btn-gps-test-pandharpur" class="underline text-xs font-semibold hover:opacity-80">
+          Test at Pandharpur Ghat (17.6815, 75.3245)
+        </button>
+        <button id="btn-gps-close" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs">✕</button>
+      </div>
+    </div>
+
+    <!-- Civic Emergency Alert Banner -->
+    <section id="alert-banner" class="rounded-xl p-4 border border-slate-700 bg-slate-900 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span id="alert-badge" class="px-2.5 py-0.5 rounded text-xs font-bold uppercase bg-emerald-900 text-emerald-300">
+            NORMAL
+          </span>
+          <span id="alert-region" class="text-xs font-semibold text-slate-400">Entire Basin</span>
+        </div>
+        <p id="alert-message" class="text-sm md:text-base font-medium text-white">Loading active civic dispatch...</p>
+      </div>
+      <div class="text-left md:text-right shrink-0">
+        <div class="text-xs text-slate-400">Required Civil Action</div>
+        <div id="alert-action" class="text-xs md:text-sm font-bold text-sky-400">MONITOR</div>
+      </div>
+    </section>
+
+    <!-- 4 Top Telemetry Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+        <div class="text-xs text-slate-400">Ujani Reservoir Level (FRL 497.58m)</div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="metric-level" class="text-xl md:text-2xl font-bold text-white">-- m</span>
+          <span id="metric-storage-pct" class="text-xs font-semibold text-sky-400">--% Live</span>
+        </div>
+        <div id="metric-buffer" class="mt-1 text-xs text-slate-400">Remaining Buffer: -- TMC</div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+        <div class="text-xs text-slate-400">Inflow vs Total Outflow</div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="metric-outflow" class="text-xl md:text-2xl font-bold text-amber-400">-- cusecs</span>
+        </div>
+        <div id="metric-inflow" class="mt-1 text-xs text-slate-400">Inflow: -- cusecs | Gates: --/41</div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+        <div class="text-xs text-slate-400">Pandharpur Wave Arrival & Stage</div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="metric-eta" class="text-xl md:text-2xl font-bold text-emerald-400">-- hrs</span>
+          <span id="metric-pandharpur-stage" class="text-xs font-semibold text-slate-300">Stage: -- m</span>
+        </div>
+        <div id="metric-frl-time" class="mt-1 text-xs text-slate-400">Time to 100% FRL: --</div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+        <div class="text-xs text-slate-400">Corridor Severance & SDRF Triage</div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="metric-bridges" class="text-xl md:text-2xl font-bold text-rose-400">-- / 4 Cut</span>
+          <span id="metric-crop-ha" class="text-xs font-semibold text-slate-300">-- ha</span>
+        </div>
+        <div id="metric-sdrf" class="mt-1 text-xs text-slate-400">SDRF Relief Est: Rs -- Lakhs</div>
+      </div>
+    </section>
+
+    <!-- Map + Interactive Controls Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left 7 Cols: Interactive MapLibre Engine -->
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-view-corridor" class="px-2.5 py-1 rounded text-xs font-semibold bg-sky-600 text-white">
+              🌊 Ujani–Pandharpur Reach (110 km)
+            </button>
+            <button id="btn-view-pune" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">
+              🏙️ Pune–PCMC Urban Core
+            </button>
+          </div>
+          <div id="rain-72h-badge" class="text-xs text-slate-400">
+            72h Catchment Rain Forecast: <span class="text-sky-400 font-semibold">-- mm</span>
+          </div>
+        </div>
+
+        <div id="map-container" class="border border-slate-800 relative"></div>
+
+        <!-- Accessible Depth Color Ramp Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
+          <span class="font-semibold text-slate-400">Overbank Depth Ramp:</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm inline-block" style="background:#38bdf8"></i> 0.05–0.30m (Passable)</span>
+            <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm inline-block" style="background:#f59e0b"></i> 0.30–0.75m (Car Float)</span>
+            <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm inline-block" style="background:#ef4444"></i> 0.75–1.50m (Evacuate)</span>
+            <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm inline-block" style="background:#991b1b"></i> 1.50m+ (Severe)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 5 Cols: Real-Time Sliders, Bridge Triage & LULC Attribution -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- Interactive Hydrodynamic Simulator Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Real-Time Physics Scrubbing</h2>
+            <span id="sim-mode-tag" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-sky-400">LIVE API</span>
+          </div>
+
+          <!-- Spillway Discharge Slider -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="slider-outflow" class="text-slate-300">Ujani Total Outflow (cusecs)</label>
+              <span id="slider-outflow-val" class="font-bold text-amber-400">2,800 cusecs</span>
+            </div>
+            <input id="slider-outflow" type="range" min="0" max="150000" step="1000" value="2800" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500">
+              <span>0 (Closed)</span>
+              <span>40k (Ghats)</span>
+              <span>80k (Evac)</span>
+              <span>125k+ (Danger)</span>
+            </div>
+          </div>
+
+          <!-- Pune Storm Precip Slider -->
+          <div class="space-y-1 pt-2 border-t border-slate-800">
+            <div class="flex justify-between text-xs">
+              <label for="slider-rain" class="text-slate-300">Pune-PCMC Storm Rainfall (mm)</label>
+              <span id="slider-rain-val" class="font-bold text-sky-400">120 mm</span>
+            </div>
+            <input id="slider-rain" type="range" min="10" max="220" step="5" value="120" class="w-full" />
+          </div>
+
+          <div class="pt-1 text-xs text-slate-400 flex items-center justify-between">
+            <span>Channel Depth: <strong id="sim-channel-depth" class="text-white">-- m</strong></span>
+            <span>Velocity: <strong id="sim-velocity" class="text-white">-- m/s</strong></span>
+            <span>Spread Width: <strong id="sim-width" class="text-white">-- m</strong></span>
+          </div>
+          <div id="water-quality-banner" class="text-xs px-2.5 py-1.5 rounded bg-slate-800/90 text-amber-300 border border-slate-700">
+            Water Quality: --
+          </div>
+        </div>
+
+        <!-- Bridge & Causeway Severance Table -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider">Downstream Bridge & Weir Passability</h2>
+          <div id="bridge-list" class="space-y-2 text-xs">
+            <!-- Dynamically populated by app.js -->
+          </div>
+        </div>
+
+        <!-- Pune-PCMC Dynamic LULC & Attribution Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Pune-PCMC LULC & Flow Attribution</h2>
+            <span class="text-xs text-rose-400 font-semibold" id="lulc-amp-badge">+--% Runoff</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Impervious shift (1990 CN=72 to 2026 CN=93) over 1,600 km² urban core:
+          </p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-slate-800/70 p-2 rounded border border-slate-700">
+              <div class="text-slate-400">Urban Pluvial Sheetflow</div>
+              <div id="attr-pluvial" class="text-sm font-bold text-sky-400">-- cusecs (--%)</div>
+            </div>
+            <div class="bg-slate-800/70 p-2 rounded border border-slate-700">
+              <div class="text-slate-400">Upstream Dam Release</div>
+              <div id="attr-dam" class="text-sm font-bold text-amber-400">-- cusecs (--%)</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+            <div id="hotspot-ekta" class="p-2 rounded bg-slate-800 border border-slate-700">
+              Ekta Nagar: -- m
+            </div>
+            <div id="hotspot-bhide" class="p-2 rounded bg-slate-800 border border-slate-700">
+              Bhide Bridge: -- m
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Scripts -->
+  <script src="/js/map.js"></script>
+  <script src="/js/alerts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
+<!-- END OF FILE -->

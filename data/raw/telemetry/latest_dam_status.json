@@ -1,0 +1,14 @@
+{
+  "dam_name": "Ujani Dam (Bhima Irrigation Project)",
+  "timestamp": "2026-10-19T08:15:44.378266",
+  "water_level_m": 495.8,
+  "gross_storage_tmc": 105.4,
+  "live_storage_tmc": 41.75,
+  "live_storage_percent": 77.92,
+  "inflow_cusecs": 8500.0,
+  "spillway_outflow_cusecs": 0.0,
+  "canal_outflow_cusecs": 2800.0,
+  "total_outflow_cusecs": 2800.0,
+  "gates_open_count": 0,
+  "data_source": "SYSTEM_BASELINE"
+}

@@ -1,0 +1,124 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_type": "flood_corridor_polygon",
+        "outflow_cusecs": 83000.0,
+        "channel_depth_m": 5.3,
+        "overbank_depth_m": 1.1,
+        "inundation_width_m": 715.0,
+        "fill_color": "#ef4444",
+        "fill_opacity": 0.55
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.11678,
+              18.0739
+            ],
+            [
+              75.12322,
+              18.0739
+            ],
+            [
+              75.33102,
+              17.6778
+            ],
+            [
+              75.32458,
+              17.6778
+            ],
+            [
+              75.11678,
+              18.0739
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_type": "bridge_crossing",
+        "id": "karkamb_kt_weir",
+        "name": "Karkamb-Jeur KT Weir & Causeway",
+        "status": "TOTAL_SEVERANCE",
+        "passable": false,
+        "depth_over_deck_m": 1.5,
+        "wave_arrival_hours": 4.4,
+        "marker_color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.214,
+          17.921
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_type": "bridge_crossing",
+        "id": "tembhurni_pandharpur_sh",
+        "name": "Tembhurni-Pandharpur State Highway Bridge (SH-141)",
+        "status": "SHALLOW_OVERTOPPING_CAUTION",
+        "passable": true,
+        "depth_over_deck_m": 0.1,
+        "wave_arrival_hours": 8.8,
+        "marker_color": "#22c55e"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.278,
+          17.815
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_type": "bridge_crossing",
+        "id": "pandharpur_ghat_causeway",
+        "name": "Pandharpur Chandrabhaga Low-Level Causeway",
+        "status": "TOTAL_SEVERANCE",
+        "passable": false,
+        "depth_over_deck_m": 1.2,
+        "wave_arrival_hours": 14.9,
+        "marker_color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.3245,
+          17.6815
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_type": "bridge_crossing",
+        "id": "nh65_sarkoli_bridge",
+        "name": "Sarkoli-Mangalwedha High-Level Bridge",
+        "status": "PASSABLE_DRY",
+        "passable": true,
+        "depth_over_deck_m": 0.0,
+        "wave_arrival_hours": 16.8,
+        "marker_color": "#22c55e"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.385,
+          17.612
+        ]
+      }
+    }
+  ]
+}
