@@ -1,4 +1,5 @@
 # API Endpoints for bhima-hydro-ews
+import math
 from fastapi import APIRouter, Query
 from typing import Dict, Any, Optional
 
@@ -24,7 +25,7 @@ post_processor = FloodPostProcessor()
 def get_system_health() -> Dict[str, Any]:
     return {
         "system": "Bhima-Ujani Hydrodynamic Early Warning System (BU-EWS)",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "dam": UJANI_CONFIG["name"],
         "monitored_reach": "Ujani Dam to Pandharpur (110 km)"
     }
@@ -35,12 +36,33 @@ def get_live_telemetry(
     simulate: bool = Query(False, description="Simulate monsoon surge"),
     custom_outflow_cusecs: Optional[float] = Query(None, description="Override outflow for interactive slider")
 ) -> Dict[str, Any]:
-    dam_status = dam_service.fetch_live_status(simulate_flood_scenario=simulate)
+    dam_status = dict(dam_service.fetch_live_status(simulate_flood_scenario=simulate))
 
     if custom_outflow_cusecs is not None:
-        dam_status = dict(dam_status)
-        dam_status["total_outflow_cusecs"] = float(custom_outflow_cusecs)
-        dam_status["spillway_outflow_cusecs"] = max(0.0, float(custom_outflow_cusecs) - dam_status["canal_outflow_cusecs"])
+        outflow = float(custom_outflow_cusecs)
+        canal_q = float(dam_status["canal_outflow_cusecs"])
+        spillway_q = max(0.0, outflow - canal_q)
+
+        # Dynamically compute open radial gates (41 gates max, ~3,500 cusecs per gate at normal head)
+        if spillway_q > 0.0:
+            gates_open = min(41, max(1, math.ceil(spillway_q / 3500.0)))
+            # Synchronize realistic monsoon inflow and high reservoir level when gates are open
+            inflow = max(float(dam_status["inflow_cusecs"]), round(outflow * 1.12, 0))
+            water_level = min(497.58, round(495.80 + (min(outflow, 125000.0) / 125000.0) * 1.70, 2))
+            live_tmc = min(53.58, round(41.75 + (min(outflow, 125000.0) / 125000.0) * 11.20, 2))
+        else:
+            gates_open = 0
+            inflow = 8500.0
+            water_level = 495.80
+            live_tmc = 41.75
+
+        dam_status["total_outflow_cusecs"] = outflow
+        dam_status["spillway_outflow_cusecs"] = spillway_q
+        dam_status["gates_open_count"] = gates_open
+        dam_status["inflow_cusecs"] = inflow
+        dam_status["water_level_m"] = water_level
+        dam_status["live_storage_tmc"] = live_tmc
+        dam_status["live_storage_percent"] = round((live_tmc / UJANI_CONFIG["live_capacity_tmc"]) * 100.0, 2)
         dam_status["data_source"] = "INTERACTIVE_SLIDER_OVERRIDE"
 
     balance = reservoir_model.compute_rule_curve_status(

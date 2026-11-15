@@ -27,12 +27,18 @@ window.BhimaMap = {
             type: "raster",
             source: "osm-tiles",
             minzoom: 0,
-            maxzoom: 19
+            maxzoom: 19,
+            paint: {
+              "raster-saturation": -0.85,
+              "raster-brightness-max": 0.42,
+              "raster-brightness-min": 0.05,
+              "raster-contrast": 0.25
+            }
           }
         ]
       },
-      center: [75.22, 17.88], // Centered on Ujani-Pandharpur corridor
-      zoom: 8.8
+      center: [75.25, 17.84], // Centered on Ujani-Pandharpur meandering corridor
+      zoom: 8.7
     });
 
     this.map.addControl(new maplibregl.NavigationControl(), "top-right");
@@ -59,7 +65,8 @@ window.BhimaMap = {
       el.style.height = "14px";
       el.style.borderRadius = "50%";
       el.style.backgroundColor = st.color;
-      el.style.border = "2px solid #0f172a";
+      el.style.border = "2px solid #ffffff";
+      el.style.boxShadow = "0 0 6px rgba(0,0,0,0.8)";
       el.style.cursor = "pointer";
 
       const popup = new maplibregl.Popup({ offset: 12 }).setHTML(
@@ -95,7 +102,7 @@ window.BhimaMap = {
         filter: ["==", ["get", "feature_type"], "flood_corridor_polygon"],
         paint: {
           "fill-color": ["get", "fill_color"],
-          "fill-opacity": 0.55
+          "fill-opacity": 0.60
         }
       });
 
@@ -107,6 +114,18 @@ window.BhimaMap = {
         paint: {
           "line-color": ["get", "fill_color"],
           "line-width": 2.5
+        }
+      });
+
+      this.map.addLayer({
+        id: "river-thalweg-layer",
+        type: "line",
+        source: "corridor-source",
+        filter: ["==", ["get", "feature_type"], "river_thalweg_line"],
+        paint: {
+          "line-color": "#e0f2fe",
+          "line-width": 1.8,
+          "line-dasharray": [2, 2]
         }
       });
     }
@@ -121,11 +140,12 @@ window.BhimaMap = {
     bridgeFeatures.forEach((bf) => {
       const props = bf.properties;
       const el = document.createElement("div");
-      el.style.width = "12px";
-      el.style.height = "12px";
+      el.style.width = "13px";
+      el.style.height = "13px";
       el.style.borderRadius = "3px";
       el.style.backgroundColor = props.marker_color;
-      el.style.border = "1.5px solid #0f172a";
+      el.style.border = "2px solid #ffffff";
+      el.style.boxShadow = "0 0 6px rgba(0,0,0,0.9)";
       el.style.cursor = "pointer";
 
       const popup = new maplibregl.Popup({ offset: 10 }).setHTML(
@@ -146,7 +166,7 @@ window.BhimaMap = {
 
   flyToCorridor() {
     if (this.map) {
-      this.map.flyTo({ center: [75.22, 17.88], zoom: 8.8, essential: true });
+      this.map.flyTo({ center: [75.25, 17.84], zoom: 8.7, essential: true });
     }
   },
 
