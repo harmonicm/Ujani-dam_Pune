@@ -28,6 +28,15 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <select id="select-duration" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 focus:outline-none">
+          <option value="24">Duration: 24h (No Hypoxia)</option>
+          <option value="48">Duration: 48h (Pre-Hypoxia)</option>
+          <option value="76" selected>Duration: 76h (Hypoxia Active)</option>
+          <option value="120">Duration: 120h (Severe Stagnation)</option>
+        </select>
+        <button id="btn-live-demo" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
+          Play Live Surge Demo
+        </button>
         <button id="btn-live-baseline" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
           Live Baseline
         </button>
@@ -38,7 +47,7 @@
           भाषा: मराठी / EN
         </button>
         <button id="btn-gps-check" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white transition">
-          📍 Check My GPS Risk
+          Check My GPS Risk
         </button>
       </div>
     </div>
@@ -54,7 +63,7 @@
         <button id="btn-gps-test-pandharpur" class="underline text-xs font-semibold hover:opacity-80">
           Test at Pandharpur Ghat (17.6815, 75.3245)
         </button>
-        <button id="btn-gps-close" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs">✕</button>
+        <button id="btn-gps-close" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs">Close</button>
       </div>
     </div>
 
@@ -121,10 +130,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <button id="btn-view-corridor" class="px-2.5 py-1 rounded text-xs font-semibold bg-sky-600 text-white">
-              🌊 Ujani–Pandharpur Reach (110 km)
+              Ujani–Pandharpur Reach (110 km)
             </button>
             <button id="btn-view-pune" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">
-              🏙️ Pune–PCMC Urban Core
+              Pune–PCMC Urban Core
             </button>
           </div>
           <div id="rain-72h-badge" class="text-xs text-slate-400">
@@ -229,6 +238,113 @@
 
       </div>
     </section>
+
+    <!-- Stakeholder Impact: Agriculture, Parametric Crop Insurance & Fishermen (PMMSY GAIS) -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+      <!-- Panel 1: Agriculture & Farmers -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h2 class="text-xs font-bold text-white uppercase tracking-wider">Agriculture & Farmers Triage</h2>
+          <span id="agro-hypoxia-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+            STANDBY
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-800/70 p-2.5 rounded border border-slate-700">
+            <div class="text-slate-400">Submerged Farmland</div>
+            <div id="agro-ha-val" class="text-base font-bold text-rose-400">-- ha</div>
+            <div id="agro-farmers-val" class="text-[11px] text-slate-400">-- farmers exposed</div>
+          </div>
+          <div class="bg-slate-800/70 p-2.5 rounded border border-slate-700">
+            <div class="text-slate-400">SDRF Relief (Nov 2026 Norm)</div>
+            <div id="agro-sdrf-perennial" class="text-base font-bold text-amber-400">Rs -- L</div>
+            <div id="agro-market-risk" class="text-[11px] text-slate-400">Market Risk: Rs -- Cr</div>
+          </div>
+        </div>
+        <div class="bg-slate-800/50 p-2.5 rounded border border-slate-700/80 text-xs space-y-1">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Exposed Lift Pumps:</span>
+            <strong id="agro-pumps-exposed" class="text-white">-- units</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Saveable via Advance Hoist:</span>
+            <strong id="agro-pumps-saved" class="text-emerald-400">-- units (Rs -- L)</strong>
+          </div>
+          <div id="agro-talukas" class="text-[11px] text-slate-400 pt-1 border-t border-slate-700">
+            Affected Talukas: --
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Crop & Property Parametric Insurance -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h2 class="text-xs font-bold text-white uppercase tracking-wider">Parametric Crop Insurance</h2>
+          <span id="ins-tier-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-sky-300 border border-slate-700">
+            STANDBY
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-800/70 p-2.5 rounded border border-slate-700">
+            <div class="text-slate-400">Est. Insured Area (55%)</div>
+            <div id="ins-area-val" class="text-base font-bold text-sky-400">-- ha</div>
+            <div class="text-[11px] text-slate-400">PMFBY / Index Basis</div>
+          </div>
+          <div class="bg-slate-800/70 p-2.5 rounded border border-slate-700">
+            <div class="text-slate-400">Indicative Index Payout</div>
+            <div id="ins-payout-val" class="text-base font-bold text-emerald-400">Rs -- Cr</div>
+            <div class="text-[11px] text-slate-400">Scenario Estimate</div>
+          </div>
+        </div>
+        <div class="bg-slate-800/50 p-2.5 rounded border border-slate-700/80 text-xs space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Stage Trigger (&ge; 443.0m):</span>
+            <strong id="ins-stage-trig" class="text-slate-300">--</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Hypoxia Trigger (&ge; 72h):</span>
+            <strong id="ins-dur-trig" class="text-slate-300">--</strong>
+          </div>
+          <p id="ins-action-note" class="text-[11px] text-slate-300 pt-1 border-t border-slate-700 leading-relaxed">
+            Evaluating physical triggers...
+          </p>
+        </div>
+      </div>
+
+      <!-- Panel 3: Fishermen & PMMSY GAIS Insurance -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h2 class="text-xs font-bold text-white uppercase tracking-wider">Fishermen & PMMSY Insurance</h2>
+          <span id="fish-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-emerald-300 border border-slate-700">
+            SAFE
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-800/70 p-2.5 rounded border border-slate-700">
+            <div class="text-slate-400">Fishers Exposed</div>
+            <div id="fish-exposed-val" class="text-base font-bold text-amber-400">--</div>
+            <div id="fish-split-val" class="text-[11px] text-slate-400">Bhigwan: -- | D/S: --</div>
+          </div>
+          <div class="bg-slate-800/70 p-2.5 rounded border border-slate-700">
+            <div class="text-slate-400">Boats & Nets at Risk</div>
+            <div id="fish-gear-val" class="text-base font-bold text-rose-400">Rs -- L</div>
+            <div id="fish-gear-saved" class="text-[11px] text-emerald-400">Saveable: Rs -- L</div>
+          </div>
+        </div>
+        <div class="bg-slate-800/50 p-2.5 rounded border border-slate-700/80 text-xs space-y-1">
+          <div class="font-semibold text-sky-300">PMMSY GAIS Cover (Zero Fisher Premium)</div>
+          <div class="text-[11px] text-slate-300">
+            Death/PTD: <strong>Rs 5.0L</strong> | PPD: <strong>Rs 2.5L</strong> | Hosp: <strong>Rs 25k</strong> (120d intimation)
+          </div>
+          <p id="fish-advisory-text" class="text-[11px] text-slate-400 pt-1 border-t border-slate-700 leading-relaxed">
+            --
+          </p>
+        </div>
+      </div>
+
+    </section>
+
   </main>
 
   <!-- Scripts -->

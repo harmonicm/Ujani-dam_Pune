@@ -5,10 +5,10 @@
       "type": "Feature",
       "properties": {
         "feature_type": "flood_corridor_polygon",
-        "outflow_cusecs": 113000.0,
-        "channel_depth_m": 6.38,
-        "overbank_depth_m": 2.18,
-        "inundation_width_m": 1201.0,
+        "outflow_cusecs": 125000.0,
+        "channel_depth_m": 6.78,
+        "overbank_depth_m": 2.58,
+        "inundation_width_m": 1381.0,
         "fill_color": "#991b1b",
         "fill_opacity": 0.6
       },
@@ -17,87 +17,87 @@
         "coordinates": [
           [
             [
-              75.11026,
+              75.1088,
               18.0739
             ],
             [
-              75.13826,
+              75.1368,
               18.015
             ],
             [
-              75.17226,
+              75.1708,
               17.968
             ],
             [
-              75.20426,
+              75.2028,
               17.921
             ],
             [
-              75.23926,
+              75.2378,
               17.872
             ],
             [
-              75.26826,
+              75.2668,
               17.815
             ],
             [
-              75.28626,
+              75.2848,
               17.752
             ],
             [
-              75.31476,
+              75.3133,
               17.6815
             ],
             [
-              75.33926,
+              75.3378,
               17.648
             ],
             [
-              75.37526,
+              75.3738,
               17.612
             ],
             [
-              75.39474,
+              75.3962,
               17.612
             ],
             [
-              75.35874,
+              75.3602,
               17.648
             ],
             [
-              75.33424,
+              75.3357,
               17.6815
             ],
             [
-              75.30574,
+              75.3072,
               17.752
             ],
             [
-              75.28774,
+              75.2892,
               17.815
             ],
             [
-              75.25874,
+              75.2602,
               17.872
             ],
             [
-              75.22374,
+              75.2252,
               17.921
             ],
             [
-              75.19174,
+              75.1932,
               17.968
             ],
             [
-              75.15774,
+              75.1592,
               18.015
             ],
             [
-              75.12974,
+              75.1312,
               18.0739
             ],
             [
-              75.11026,
+              75.1088,
               18.0739
             ]
           ]
@@ -164,8 +164,8 @@
         "name": "Karkamb-Jeur KT Weir & Causeway",
         "status": "TOTAL_SEVERANCE",
         "passable": false,
-        "depth_over_deck_m": 2.58,
-        "wave_arrival_hours": 3.9,
+        "depth_over_deck_m": 2.98,
+        "wave_arrival_hours": 3.8,
         "marker_color": "#ef4444"
       },
       "geometry": {
@@ -184,8 +184,8 @@
         "name": "Tembhurni-Pandharpur State Highway Bridge (SH-141)",
         "status": "TOTAL_SEVERANCE",
         "passable": false,
-        "depth_over_deck_m": 1.18,
-        "wave_arrival_hours": 7.8,
+        "depth_over_deck_m": 1.58,
+        "wave_arrival_hours": 7.5,
         "marker_color": "#ef4444"
       },
       "geometry": {
@@ -204,8 +204,8 @@
         "name": "Pandharpur Chandrabhaga Low-Level Causeway",
         "status": "TOTAL_SEVERANCE",
         "passable": false,
-        "depth_over_deck_m": 2.28,
-        "wave_arrival_hours": 13.2,
+        "depth_over_deck_m": 2.68,
+        "wave_arrival_hours": 12.7,
         "marker_color": "#ef4444"
       },
       "geometry": {
@@ -222,10 +222,10 @@
         "feature_type": "bridge_crossing",
         "id": "nh65_sarkoli_bridge",
         "name": "Sarkoli-Mangalwedha High-Level Bridge",
-        "status": "PASSABLE_DRY",
+        "status": "SHALLOW_OVERTOPPING_CAUTION",
         "passable": true,
-        "depth_over_deck_m": 0.0,
-        "wave_arrival_hours": 14.9,
+        "depth_over_deck_m": 0.28,
+        "wave_arrival_hours": 14.3,
         "marker_color": "#22c55e"
       },
       "geometry": {

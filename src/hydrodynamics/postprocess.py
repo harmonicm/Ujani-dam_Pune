@@ -3,6 +3,7 @@ import json
 from typing import Dict, Any, List, Tuple
 from src.config import OUTPUTS_DIR
 from src.hydrodynamics.run_solver import CorridorHydrodynamicSolver
+from src.economics.stakeholder_triage import StakeholderTriageEngine
 
 GEOJSON_OUTPUT_FILE = OUTPUTS_DIR / "vector_tiles" / "corridor_flood_map.geojson"
 
@@ -10,7 +11,7 @@ GEOJSON_OUTPUT_FILE = OUTPUTS_DIR / "vector_tiles" / "corridor_flood_map.geojson
 BHIMA_RIVER_CENTERLINE: List[Tuple[float, float]] = [
     (75.1200, 18.0739),  # Ujani Dam Toe
     (75.1480, 18.0150),  # Pitkeshwar / Indapur East Bend
-    (75.1820, 17.9680),  #Nimgaon / Akluj North Meander
+    (75.1820, 17.9680),  # Nimgaon / Akluj North Meander
     (75.2140, 17.9210),  # Karkamb-Jeur KT Weir Crossing
     (75.2490, 17.8720),  # Velapur / Malshiras Bend
     (75.2780, 17.8150),  # Tembhurni-Pandharpur SH-141 Bridge
@@ -24,6 +25,7 @@ BHIMA_RIVER_CENTERLINE: List[Tuple[float, float]] = [
 class FloodPostProcessor:
     def __init__(self):
         self.solver = CorridorHydrodynamicSolver()
+        self.stakeholder_engine = StakeholderTriageEngine()
         GEOJSON_OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     @staticmethod
@@ -114,6 +116,19 @@ class FloodPostProcessor:
         hypoxia_active = duration_hours >= 72.0 and submerged_area_hectares > 0.0
         sdrf_relief_inr_lakhs = round((submerged_area_hectares * 22500.0) / 100000.0, 2) if hypoxia_active else 0.0
 
+        pandharpur_stage = round(437.39 + (float(outflow_cusecs) / 100000.0) * 6.5, 2)
+        est_reservoir_level = min(497.58, round(495.80 + (min(float(outflow_cusecs), 125000.0) / 125000.0) * 1.70, 2))
+
+        stakeholder_triage = self.stakeholder_engine.evaluate(
+            effective_discharge_cusecs=float(outflow_cusecs),
+            reservoir_level_m=est_reservoir_level,
+            pandharpur_stage_m=pandharpur_stage,
+            submerged_ha=submerged_area_hectares,
+            duration_hours=duration_hours,
+            wave_eta_hours=sim["pandharpur_arrival_time_hours"],
+            velocity_ms=sim["flow_velocity_ms"]
+        )
+
         return {
             "simulation_summary": sim,
             "agronomic_triage": {
@@ -123,6 +138,7 @@ class FloodPostProcessor:
                 "estimated_sdrf_compensation_lakhs_inr": sdrf_relief_inr_lakhs,
                 "affected_talukas": ["Madha", "Malshiras", "Pandharpur", "Mangalwedha"] if submerged_area_hectares > 0 else []
             },
+            "stakeholder_triage": stakeholder_triage,
             "geojson_file_saved": str(GEOJSON_OUTPUT_FILE.relative_to(OUTPUTS_DIR.parent.parent)),
             "geojson": geojson_payload
         }
@@ -132,10 +148,12 @@ if __name__ == "__main__":
     processor = FloodPostProcessor()
     pkg = processor.generate_corridor_package(outflow_cusecs=88000.0, duration_hours=76.0)
     agro = pkg["agronomic_triage"]
+    st = pkg["stakeholder_triage"]
     poly_coords = pkg["geojson"]["features"][0]["geometry"]["coordinates"][0]
     print("--- Upgraded Meandering Post-Processor Check (88,000 cusecs) ---")
     print(f"  1. Total GeoJSON Features: {len(pkg['geojson']['features'])} (Polygon + Thalweg + 4 Bridges)")
     print(f"  2. Meandering Polygon Vertices: {len(poly_coords)} vertices")
     print(f"  3. Flood Polygon Color Hex: {pkg['geojson']['features'][0]['properties']['fill_color']}")
     print(f"  4. Submerged Farmland: {agro['submerged_farmland_hectares']} ha | SDRF: Rs {agro['estimated_sdrf_compensation_lakhs_inr']} Lakhs")
+    print(f"  5. Insurance Tier: {st['crop_insurance']['trigger_tier']} | Fishermen Status: {st['fishermen']['status']}")
 # END OF FILE
